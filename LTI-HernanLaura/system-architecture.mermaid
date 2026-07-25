@@ -1,0 +1,73 @@
+graph TB
+    subgraph "Frontend — Netlify CDN"
+        RD["Recruiter Dashboard<br/>(React SPA)"]
+        CP["Candidate Portal<br/>(React SPA)"]
+    end
+
+    subgraph "Backend — NestJS API"
+        GW["API Gateway<br/>Auth Guards / JWT"]
+
+        subgraph "Domain Modules"
+            JM["Jobs Module<br/>CRUD, publishing"]
+            CM["Candidates Module<br/>profiles, applications"]
+            AM["Applications Module<br/>pipeline, status"]
+            AIM["AI Module<br/>scoring, parsing, generation"]
+            ATH["Auth Module<br/>JWT, roles, multi-tenant"]
+        end
+
+        Q["Bull Queue<br/>(async jobs)"]
+    end
+
+    subgraph "Data Layer"
+        DB[("PostgreSQL<br/>(Prisma ORM)")]
+        S3["S3 Object Storage<br/>(resumes, files)"]
+        RD_CACHE["Redis<br/>(queue, cache)"]
+    end
+
+    subgraph "External Services"
+        LLM["AI Provider<br/>(OpenAI / Anthropic)"]
+        CAL["Calendly API"]
+        JB["Job Boards API<br/>(LinkedIn, Indeed)"]
+        EMAIL["Email Service<br/>(SendGrid / SES)"]
+    end
+
+    RD -->|REST API + JWT| GW
+    CP -->|REST API| GW
+
+    GW --> JM
+    GW --> CM
+    GW --> AM
+    GW --> AIM
+    GW --> ATH
+
+    JM --> DB
+    CM --> DB
+    AM --> DB
+    ATH --> DB
+
+    CM --> S3
+    Q --> JB
+    AM --> EMAIL
+    AM --> CAL
+
+    AIM --> LLM
+    AIM --> Q
+    Q --> RD_CACHE
+    Q --> DB
+
+    style RD fill:#4dabf7,stroke:#1971c2,color:#fff
+    style CP fill:#4dabf7,stroke:#1971c2,color:#fff
+    style GW fill:#495057,stroke:#343a40,color:#fff
+    style JM fill:#69db7c,stroke:#2f9e44,color:#1e1e1e
+    style CM fill:#69db7c,stroke:#2f9e44,color:#1e1e1e
+    style AM fill:#69db7c,stroke:#2f9e44,color:#1e1e1e
+    style AIM fill:#b197fc,stroke:#7048e8,color:#1e1e1e
+    style ATH fill:#ffd43b,stroke:#f08c00,color:#1e1e1e
+    style Q fill:#ffa94d,stroke:#e8590c,color:#1e1e1e
+    style DB fill:#dee2e6,stroke:#868e96,color:#1e1e1e
+    style S3 fill:#dee2e6,stroke:#868e96,color:#1e1e1e
+    style RD_CACHE fill:#dee2e6,stroke:#868e96,color:#1e1e1e
+    style LLM fill:#e599f7,stroke:#ae3ec9,color:#1e1e1e
+    style CAL fill:#e599f7,stroke:#ae3ec9,color:#1e1e1e
+    style JB fill:#e599f7,stroke:#ae3ec9,color:#1e1e1e
+    style EMAIL fill:#e599f7,stroke:#ae3ec9,color:#1e1e1e

@@ -1,0 +1,73 @@
+erDiagram
+    COMPANY {
+        uuid id PK
+        string name
+        datetime created_at
+    }
+    JOB_POSTING {
+        uuid id PK
+        uuid company_id FK
+        string title
+        string department
+        text description
+        text requirements
+        text ai_generated_description
+        string salary_range
+        string seniority_level
+        string work_mode "remote/hybrid/onsite"
+        string status "draft/published/closed"
+        datetime created_at
+        datetime published_at
+        uuid recruiter_id FK
+    }
+
+    CANDIDATE {
+        uuid id PK
+        uuid company_id FK
+        string first_name
+        string last_name
+        string email
+        string phone
+        string linkedin_url
+        text resume_raw
+        text resume_parsed
+        json extracted_skills
+        json extracted_experience
+        json extracted_education
+        string source "linkedin/indeed/careers_page"
+        datetime created_at
+    }
+
+    APPLICATION {
+        uuid id PK
+        uuid company_id FK
+        uuid candidate_id FK
+        uuid job_posting_id FK
+        text cover_letter
+        string status "applied/screening/interview/offer/hired/rejected"
+        float ai_score "0-100"
+        text ai_summary
+        text ai_strengths
+        text ai_gaps
+        boolean score_overridden
+        float manual_score
+        datetime applied_at
+        datetime updated_at
+    }
+
+    RECRUITER {
+        uuid id PK
+        uuid company_id FK
+        string name
+        string email
+        string role "recruiter/admin"
+        datetime created_at
+    }
+
+    COMPANY ||--o{ RECRUITER : "has"
+    COMPANY ||--o{ JOB_POSTING : "owns"
+    COMPANY ||--o{ CANDIDATE : "owns"
+    COMPANY ||--o{ APPLICATION : "owns"
+    JOB_POSTING ||--o{ APPLICATION : "receives"
+    CANDIDATE ||--o{ APPLICATION : "submits"
+    RECRUITER ||--o{ JOB_POSTING : "creates"
